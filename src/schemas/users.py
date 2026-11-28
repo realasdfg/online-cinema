@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr
 
 from database.models.enums import UserGroupEnum
 
@@ -10,14 +10,14 @@ class UserGroupUpdateRequestSchema(BaseModel):
 
 
 class UserGroupResponseSchema(BaseModel):
-    model_config = {"from_attributes": True}
+    model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: UserGroupEnum
 
 
 class UserResponseSchema(BaseModel):
-    model_config = {"from_attributes": True}
+    model_config = ConfigDict(from_attributes=True)
 
     id: int
     email: EmailStr

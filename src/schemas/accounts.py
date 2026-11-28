@@ -1,13 +1,12 @@
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, field_validator
 
 from validators.accounts import validate_password_strength
 
 
 class BaseEmailPasswordSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     email: EmailStr
     password: str
-
-    model_config = {"from_attributes": True}
 
     @field_validator("password")
     @classmethod
@@ -39,10 +38,10 @@ class TokenRefreshResponseSchema(BaseModel):
 
 
 class UserRegistrationResponseSchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     email: str
-
-    model_config = {"from_attributes": True}
 
 
 class UserActivationRequestSchema(BaseModel):

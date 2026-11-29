@@ -65,15 +65,18 @@ class SQLAlchemyRepository(AbstractRepository[TModel], Generic[TModel]):
     async def paginate(
         self,
         *conditions,
-        order_by: ColumnElement[Any] | Sequence[ColumnElement[Any]],
+        order_by: ColumnElement[Any] | Sequence[ColumnElement[Any]] | None = None,
         limit: int,
         offset: int = 0,
         options: Sequence[ORMOption] = (),
     ) -> Sequence[TModel]:
-        order = [order_by] if isinstance(order_by, ColumnElement) else list(order_by)
-        if not order:
-            raise ValueError("paginate() requires at least one order_by column")
-        order.append(self.model.id)
+        if order_by is None:
+            order = []
+        elif isinstance(order_by, ColumnElement):
+            order = [order_by]
+        else:
+            order = list(order_by)
+        order.append(self.model.id)  # default sort by id
 
         stmt = (
             select(self.model)

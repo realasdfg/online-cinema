@@ -1,4 +1,5 @@
 import math
+from collections.abc import Sequence
 from typing import Generic, TypeVar
 
 from pydantic import BaseModel, ConfigDict, computed_field
@@ -13,7 +14,7 @@ class MessageResponseSchema(BaseModel):
 class PaginatedResponse(BaseModel, Generic[T]):
     model_config = ConfigDict(from_attributes=True)
 
-    items: list[T]
+    items: Sequence[T]
     total: int
     page: int
     per_page: int

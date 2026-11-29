@@ -1,9 +1,10 @@
 from abc import ABC, abstractmethod
 from collections.abc import Sequence
-from typing import Generic, TypeVar
+from typing import Any, Generic, TypeVar
 
-from sqlalchemy import delete, insert, select, update
+from sqlalchemy import ColumnElement, delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.interfaces import ORMOption
 
 TModel = TypeVar("TModel")
 
@@ -42,17 +43,46 @@ class SQLAlchemyRepository(AbstractRepository[TModel], Generic[TModel]):
         await self.session.flush()
         return res.scalar_one()
 
-    async def get(self, *conditions) -> TModel | None:
-        stmt = select(self.model).where(*conditions)
+    async def get(
+        self, *conditions, options: Sequence[ORMOption] = ()
+    ) -> TModel | None:
+        stmt = select(self.model).where(*conditions).options(*options)
         res = await self.session.execute(stmt)
         return res.scalar_one_or_none()
 
-    async def list_all(self, *conditions, order_by=None) -> Sequence[TModel]:
-        stmt = select(self.model)
-        if conditions:
-            stmt = stmt.where(*conditions)
+    async def list_all(
+        self,
+        *conditions,
+        order_by: ColumnElement[Any] | None = None,
+        options: Sequence[ORMOption] = (),
+    ) -> Sequence[TModel]:
+        stmt = select(self.model).where(*conditions).options(*options)
         if order_by is not None:
             stmt = stmt.order_by(order_by)
+        res = await self.session.execute(stmt)
+        return res.scalars().all()
+
+    async def paginate(
+        self,
+        *conditions,
+        order_by: ColumnElement[Any] | Sequence[ColumnElement[Any]],
+        limit: int,
+        offset: int = 0,
+        options: Sequence[ORMOption] = (),
+    ) -> Sequence[TModel]:
+        order = [order_by] if isinstance(order_by, ColumnElement) else list(order_by)
+        if not order:
+            raise ValueError("paginate() requires at least one order_by column")
+        order.append(self.model.id)
+
+        stmt = (
+            select(self.model)
+            .where(*conditions)
+            .options(*options)
+            .order_by(*order)
+            .limit(limit)
+            .offset(offset)
+        )
         res = await self.session.execute(stmt)
         return res.scalars().all()
 
@@ -68,3 +98,7 @@ class SQLAlchemyRepository(AbstractRepository[TModel], Generic[TModel]):
         stmt = delete(self.model).where(*conditions)
         res = await self.session.execute(stmt)
         return res.rowcount > 0
+
+    async def count(self, *conditions) -> int:
+        stmt = select(func.count()).select_from(self.model).where(*conditions)
+        return (await self.session.execute(stmt)).scalar_one()

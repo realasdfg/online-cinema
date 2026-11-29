@@ -8,14 +8,12 @@ class BaseEmailPasswordSchema(BaseModel):
     email: EmailStr
     password: str
 
+
+class UserRegistrationRequestSchema(BaseEmailPasswordSchema):
     @field_validator("password")
     @classmethod
     def validate_password(cls, value):
         return validate_password_strength(value)
-
-
-class UserRegistrationRequestSchema(BaseEmailPasswordSchema):
-    pass
 
 
 class UserLoginRequestSchema(BaseEmailPasswordSchema):

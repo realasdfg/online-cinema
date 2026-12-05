@@ -30,10 +30,10 @@ from exceptions.accounts import (
 from exceptions.auth import InvalidOldPasswordError
 from security.passwords import hash_password
 from security.utils import generate_secure_token, hash_token
-from services.base import BaseCRUDService
+from services.base import BaseService
 
 
-class AccountService(BaseCRUDService[User]):
+class AccountService(BaseService[User]):
     def __init__(self, session: AsyncSession, settings: Settings | None = None) -> None:
         super().__init__(session, UserRepository)
         self._settings = settings or get_settings()

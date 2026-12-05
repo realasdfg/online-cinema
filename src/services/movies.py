@@ -6,10 +6,10 @@ from sqlalchemy.orm import selectinload
 from database.models.movies import Genre, Movie, Star
 from database.repositories.movies import MovieRepository
 from schemas.movies import MovieSortBy
-from services.base import BaseCRUDService
+from services.base import BaseService
 
 
-class MovieService(BaseCRUDService[Movie]):
+class MovieService(BaseService[Movie]):
     def __init__(self, session: AsyncSession) -> None:
         super().__init__(session, MovieRepository)
 

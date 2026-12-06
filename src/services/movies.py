@@ -1,10 +1,10 @@
 from collections.abc import Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from database.models.movies import Genre, Movie, Star
 from database.repositories.movies import MovieRepository
+from exceptions.base import EntityNotFoundError
 from schemas.movies import MovieSortBy
 from services.base import BaseService
 
@@ -40,7 +40,12 @@ class MovieService(BaseService[Movie]):
             order_by=order,
             limit=per_page,
             offset=(page - 1) * per_page,
-            options=[selectinload(Movie.genres)],
         )
         total = await self._repo.count(*conditions)
         return movies, total
+
+    async def get_movie(self, movie_id: int) -> Movie:
+        movie = await self._repo.get(Movie.id == movie_id)
+        if movie is None:
+            raise EntityNotFoundError("Movie", movie_id)
+        return movie

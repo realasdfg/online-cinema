@@ -5,6 +5,13 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 
 
+class NamedEntitySchema(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
+
 class MovieListItemSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -14,8 +21,18 @@ class MovieListItemSchema(BaseModel):
     year: int
     time: int
     imdb: float
-    meta_score: float | None
-    price: Decimal | None
+    meta_score: float | None = None
+    price: Decimal | None = None
+
+
+class MovieDetailSchema(MovieListItemSchema):
+    votes: int
+    gross: float | None = None
+    description: str
+    certification: NamedEntitySchema
+    stars: list[NamedEntitySchema]
+    genres: list[NamedEntitySchema]
+    directors: list[NamedEntitySchema]
 
 
 class MovieSortBy(str, Enum):

@@ -2,7 +2,7 @@ from decimal import Decimal
 from enum import Enum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class NamedEntitySchema(BaseModel):
@@ -44,6 +44,7 @@ class MovieSortBy(str, Enum):
 
 
 class MovieFilters(BaseModel):
+    q: str | None = Field(None, min_length=2, max_length=100)
     genre_id: int | None = None
     star_id: int | None = None
     year_from: int | None = None

@@ -32,6 +32,7 @@ async def get_movies(
         star_id=filters.star_id,
         year_from=filters.year_from,
         year_to=filters.year_to,
+        search=filters.q,
     )
     return PaginatedResponse[MovieListItemSchema].model_validate(
         {

@@ -8,6 +8,8 @@ from exceptions.base import EntityNotFoundError
 from schemas.movies import MovieSortBy
 from services.base import BaseService
 
+SORT_COLUMNS = {item: getattr(Movie, item.value) for item in MovieSortBy}
+
 
 class MovieService(BaseService[Movie]):
     def __init__(self, session: AsyncSession) -> None:
@@ -23,6 +25,7 @@ class MovieService(BaseService[Movie]):
         genre_id: int | None = None,
         star_id: int | None = None,
         year_from: int | None = None,
+        year_to: int | None = None,
     ) -> tuple[Sequence[Movie], int]:
         conditions = []
         if genre_id is not None:
@@ -31,9 +34,12 @@ class MovieService(BaseService[Movie]):
             conditions.append(Movie.stars.any(Star.id == star_id))
         if year_from is not None:
             conditions.append(Movie.year >= year_from)
+        if year_to is not None:
+            conditions.append(Movie.year <= year_to)
 
-        column = getattr(Movie, sort_by.value) if sort_by is not None else Movie.id
+        column = SORT_COLUMNS.get(sort_by, Movie.id)
         order = column.desc() if descending else column.asc()
+        order = order.nulls_last()
 
         movies = await self._repo.paginate(
             *conditions,

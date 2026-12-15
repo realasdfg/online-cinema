@@ -41,3 +41,10 @@ class MovieSortBy(str, Enum):
     name = "name"
     votes = "votes"
     price = "price"
+
+
+class MovieFilters(BaseModel):
+    genre_id: int | None = None
+    star_id: int | None = None
+    year_from: int | None = None
+    year_to: int | None = None

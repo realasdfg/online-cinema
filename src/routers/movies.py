@@ -1,10 +1,15 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from dependencies.auth import CurrentUserDep
 from dependencies.common import PaginationDep
 from dependencies.services import MovieServiceDep
 from schemas.common import PaginatedResponse
-from schemas.movies import MovieDetailSchema, MovieListItemSchema
+from schemas.movies import (
+    MovieDetailSchema,
+    MovieFilters,
+    MovieListItemSchema,
+    MovieSortBy,
+)
 
 router = APIRouter(prefix="/movies", tags=["movies"])
 
@@ -14,10 +19,19 @@ async def get_movies(
     user: CurrentUserDep,
     pagination: PaginationDep,
     service: MovieServiceDep,
+    sort_by: MovieSortBy | None = None,
+    descending: bool = True,
+    filters: MovieFilters = Depends(),
 ) -> PaginatedResponse[MovieListItemSchema]:
     movies, total = await service.list_movies(
         page=pagination.page,
         per_page=pagination.per_page,
+        sort_by=sort_by,
+        descending=descending,
+        genre_id=filters.genre_id,
+        star_id=filters.star_id,
+        year_from=filters.year_from,
+        year_to=filters.year_to,
     )
     return PaginatedResponse[MovieListItemSchema].model_validate(
         {
